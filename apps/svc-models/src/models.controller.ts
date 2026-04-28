@@ -4,7 +4,7 @@ import { Redis } from 'ioredis';
 
 @Controller()
 export class ModelsController {
-  private readonly AVIATIONSTACK_API_KEY = process.env.AVIATIONSTACK_API_KEY || 'ccb67c14c8ce9481875ab38072b4edf2';
+  private readonly AVIATIONSTACK_API_KEY = process.env.AVIATIONSTACK_API_KEY || 'da8018bd86239754b7ea6242a519c919';
   
   private readonly redisCache = new Redis({ host: process.env.REDIS_HOST || 'localhost' });
 
@@ -27,7 +27,7 @@ export class ModelsController {
       
       const result = await response.json();
       
-      if (result.data) {
+      if (result.data && result.data.length > 0) {
         const uniquePlanes = [];
         const seenModels = new Set();
 
@@ -54,10 +54,22 @@ export class ModelsController {
         return { planes: finalPlanes };
       }
 
-      return { planes: [] };
+      // S'il n'y a pas de données valides, on déclenche l'erreur pour passer dans le catch
+      throw new Error("Aucune donnée exploitable renvoyée par l'API");
+      
     } catch (error) {
       console.error('[SVC-MODELS] Échec de la récupération depuis AviationStack:', error);
-      return { planes: [] };
+      
+      // Mécanisme de Fallback : on renvoie des modèles mockés au lieu d'un tableau vide.
+      // Cela empêche gRPC d'omettre le tableau (ce qui causait le plantage de la Gateway)
+      const mockPlanes = [
+        { id: 1, name: 'Boeing 747 (Mock)', description: 'Moteur: Jet | Type: Commercial', imageUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80' },
+        { id: 2, name: 'Airbus A380 (Mock)', description: 'Moteur: Jet | Type: Commercial', imageUrl: 'https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?auto=format&fit=crop&w=800&q=80' },
+        { id: 3, name: 'Concorde (Mock)', description: 'Moteur: Supersonique | Type: Commercial', imageUrl: 'https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=800&q=80' }
+      ];
+      
+      console.log('[SVC-MODELS] Mode Fallback activé : renvoi de modèles générés localement.');
+      return { planes: mockPlanes };
     }
   }
 

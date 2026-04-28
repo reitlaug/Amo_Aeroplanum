@@ -77,4 +77,4 @@ Si vous souhaitez modifier le code du Frontend et voir les changements en temps 
 ## 📝 Notes techniques
 
 - **Quotas d'API Externes :** Le projet utilise la version gratuite de l'API *AviationStack*. Cette version ne renvoie que très rarement les coordonnées GPS exactes des vols (`live: null`) et a un quota mensuel strict.
-- **Résilience :** Pour pallier ces limites, le microservice `svc-flights` implémente un système de secours (Fallback). S'il manque des données GPS ou si l'API est bloquée, le service génère automatiquement des positions de vol réalistes conservées en cache en mémoire, garantissant que l'interface (carte Radar) reste 100% fonctionnelle en toute circonstance.
+- **Résilience :** Pour pallier ces limites, le microservice `svc-flights` implémente un système de secours (Fallback). S'il manque des données GPS ou si l'API est bloquée, le service génère automatiquement des positions de vol réalistes conservées en cache en mémoire, garantissant que l'interface (carte Radar) reste 100% fonctionnelle en toute circonstance.# Amo_Aeroplanum
