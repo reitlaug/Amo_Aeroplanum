@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/apps/svc-ranking",
+    "baseUrl": "./",
+    "rootDir": "../..",
+    "ignoreDeprecations": "6.0",
+    "experimentalDecorators": true,
+"emitDecoratorMetadata": true
+
+
+  },
+  "include": ["src/**/*"]
+}

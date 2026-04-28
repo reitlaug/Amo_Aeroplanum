@@ -1,0 +1,53 @@
+{
+  "name": "amo-aeroplanum-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "start:infra": "cd docker && docker-compose up -d",
+    "stop:infra": "cd docker && docker-compose down",
+    "proto:generate": "grpc_tools_node_protoc --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto.cmd --ts_proto_out=./libs/shared-types/src --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb --proto_path=./libs/proto ./libs/proto/*.proto",
+    "start:gateway": "npx ts-node -r tsconfig-paths/register -P apps/api-gateway/tsconfig.json apps/api-gateway/src/main.ts",
+    "start:models": "npx ts-node -r tsconfig-paths/register -P apps/svc-models/tsconfig.json apps/svc-models/src/main.ts",
+    "start:ranking": "npx ts-node -r tsconfig-paths/register -P apps/svc-ranking/tsconfig.json apps/svc-ranking/src/main.ts",
+    "start:flights": "npx ts-node -r tsconfig-paths/register -P apps/svc-flights/tsconfig.json apps/svc-flights/src/main.ts",
+    "start:analytics": "npx ts-node -r tsconfig-paths/register -P apps/svc-analytics/tsconfig.json apps/svc-analytics/src/main.ts",
+    "start:all": "concurrently -c \"blue,green,yellow,magenta,cyan\" -n \"GATEWAY,MODELS,RANKING,FLIGHTS,ANALYTICS\" \"npm run start:gateway\" \"npm run start:models\" \"npm run start:ranking\" \"npm run start:flights\" \"npm run start:analytics\""
+  },
+  "dependencies": {
+    "@apollo/server": "^5.4.0",
+    "@as-integrations/express5": "^1.1.2",
+    "@grpc/grpc-js": "^1.9.0",
+    "@grpc/proto-loader": "^0.7.0",
+    "@nestjs/apollo": "^13.2.4",
+    "@nestjs/common": "^11.1.14",
+    "@nestjs/core": "^11.1.14",
+    "@nestjs/graphql": "^13.2.4",
+    "@nestjs/microservices": "^11.1.14",
+    "@nestjs/platform-express": "^11.1.14",
+    "@nestjs/typeorm": "^11.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.0",
+    "graphql": "^16.0.0",
+    "graphql-subscriptions": "^3.0.0",
+    "graphql-ws": "^6.0.8",
+    "ioredis": "^5.9.3",
+    "pg": "^8.18.0",
+    "reflect-metadata": "^0.1.14",
+    "rxjs": "^7.8.2",
+    "typeorm": "^0.3.28"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^10.0.0",
+    "@types/node": "^20.19.33",
+    "concurrently": "^9.2.1",
+    "grpc-tools": "^1.13.1",
+    "ts-node": "^10.9.2",
+    "ts-proto": "^1.181.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3"
+  }
+}

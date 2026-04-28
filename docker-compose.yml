@@ -1,0 +1,104 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: amo_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: amo_flights_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    container_name: amo_redis
+    ports:
+      - "6379:6379"
+
+  # --- API GATEWAY ---
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_NAME: gateway
+    container_name: amo_api_gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+      - MODELS_URL=svc-models:50051
+      - RANKING_URL=svc-ranking:50052
+      - FLIGHTS_URL=svc-flights:50053
+
+  # --- MICROSERVICES ---
+  svc-models:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_NAME: models
+    container_name: amo_svc_models
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+
+  svc-ranking:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_NAME: ranking
+    container_name: amo_svc_ranking
+    depends_on:
+      - redis
+      - postgres
+    environment:
+      - REDIS_HOST=redis
+      - POSTGRES_HOST=postgres
+
+  svc-flights:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_NAME: flights
+    container_name: amo_svc_flights
+    depends_on:
+      - redis
+      - postgres
+    environment:
+      - REDIS_HOST=redis
+      - POSTGRES_HOST=postgres
+
+  svc-analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE_NAME: analytics
+    container_name: amo_svc_analytics
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+
+  # --- FRONTEND REACT ---
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: amo_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres_data:

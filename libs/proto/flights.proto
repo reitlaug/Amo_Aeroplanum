@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package flights;
+
+service FlightsService {
+  rpc GetFlights (GetFlightsRequest) returns (GetFlightsResponse);
+}
+
+message GetFlightsRequest {}
+
+message Flight {
+  string flight_iata = 1;
+  string airline = 2;
+  string departure_airport = 3;
+  string arrival_airport = 4;
+  string status = 5;
+  float latitude = 6;
+  float longitude = 7;
+  string aircraft = 8;
+}
+
+message GetFlightsResponse {
+  repeated Flight flights = 1;
+}

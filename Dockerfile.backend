@@ -1,0 +1,14 @@
+FROM node:20-alpine
+WORKDIR /app
+
+# Copie du code source complet
+COPY . .
+
+# Installation des dépendances du monorepo APRES avoir copié les sous-dossiers
+RUN npm install
+
+# Variable pour lancer le bon service via npm run start:xxx
+ARG SERVICE_NAME
+ENV SERVICE_NAME=${SERVICE_NAME}
+
+CMD npm run start:${SERVICE_NAME}

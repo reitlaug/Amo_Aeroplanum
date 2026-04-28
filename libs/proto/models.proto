@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package models;
+
+service ModelsService {
+  rpc GetPlanes (GetPlanesRequest) returns (GetPlanesResponse);
+  rpc LikePlane (LikePlaneRequest) returns (LikePlaneResponse);
+}
+
+message GetPlanesRequest {}
+
+message Plane {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  string image_url = 4;
+}
+
+message GetPlanesResponse {
+  repeated Plane planes = 1;
+}
+
+message LikePlaneRequest {
+  int32 plane_id = 1;
+}
+
+message LikePlaneResponse {
+  bool success = 1;
+  string message = 2;
+}

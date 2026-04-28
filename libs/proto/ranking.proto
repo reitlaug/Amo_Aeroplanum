@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package ranking;
+
+service RankingService {
+  rpc GetTopPlanes (GetTopPlanesRequest) returns (GetTopPlanesResponse);
+}
+
+message GetTopPlanesRequest {}
+
+message PlaneScore {
+  int32 plane_id = 1;
+  string name = 2;
+  int32 score = 3;
+}
+
+message GetTopPlanesResponse {
+  repeated PlaneScore planes = 1;
+}

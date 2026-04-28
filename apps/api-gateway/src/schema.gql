@@ -1,0 +1,42 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Flight {
+  aircraft: String
+  airline: String!
+  arrivalAirport: String!
+  departureAirport: String!
+  flightIata: String!
+  latitude: Float
+  longitude: Float
+  status: String!
+}
+
+type LikePlaneResponse {
+  message: String!
+  success: Boolean!
+}
+
+type Mutation {
+  likePlane(planeId: Int!): LikePlaneResponse!
+}
+
+type Plane {
+  description: String!
+  id: Int!
+  imageUrl: String!
+  name: String!
+}
+
+type PlaneScore {
+  name: String!
+  planeId: Int!
+  score: Int!
+}
+
+type Query {
+  getFlights: [Flight!]!
+  getPlanes: [Plane!]!
+  getTopPlanes: [PlaneScore!]!
+}
